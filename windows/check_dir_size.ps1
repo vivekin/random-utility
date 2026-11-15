@@ -1,28 +1,31 @@
 ## Check what is taking up space
 
-$Path = ""
+$ParentFolder = "D:\"
 
-$Results = Get-ChildItem -Path $Path -Force | ForEach-Object {
+# Get files and folders directly inside the parent folder
+$Results = foreach ($Item in (Get-ChildItem -Path $ParentFolder -Force)) {
 
-    if ($_.PSIsContainer) {
-        # Folder: calculate only its immediate files, no subfolders
-        $Size = (Get-ChildItem -Path $_.FullName -File -Force |
+    if ($Item.PSIsContainer) {
+        # Calculate total folder size including nested subfolders
+        $Size = (Get-ChildItem -Path $Item.FullName -File -Recurse -Force -ErrorAction SilentlyContinue |
                  Measure-Object -Property Length -Sum).Sum
 
         if ($null -eq $Size) { $Size = 0 }
+
+        $Type = "Folder"
     }
     else {
-        # File: use its own size
-        $Size = $_.Length
+        $Size = $Item.Length
+        $Type = "File"
     }
 
     [PSCustomObject]@{
-        Name = $_.Name
-        Type = if ($_.PSIsContainer) { "Folder" } else { "File" }
-        SizeGB = [math]::Round($Size / 1GB, 3)
-        SizeMB = [math]::Round($Size / 1MB, 2)
-        SizeBytes = $Size
+        Name     = $Item.Name
+        Type     = $Type
+        Size_MB  = [math]::Round($Size / 1MB, 2)
+        Size_GB  = [math]::Round($Size / 1GB, 3)
     }
 }
 
-$Results | Sort-Object SizeBytes -Descending | Format-Table Name, Type, SizeGB, SizeMB -AutoSize
+# Display results sorted by size (largest first)
+$Results | Sort-Object Size_MB -Descending | Format-Table -AutoSize
