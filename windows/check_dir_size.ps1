@@ -26,4 +26,3 @@ $Results = Get-ChildItem -Path $Path -Force | ForEach-Object {
 }
 
 $Results | Sort-Object SizeBytes -Descending | Format-Table Name, Type, SizeGB, SizeMB -AutoSize
-folders
