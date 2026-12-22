@@ -1,18 +1,24 @@
 #!/usr/bin/env python3
 
+# python -m venv .venv
+# Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+# .venv\Scripts\activate.bat
+# .venv\Scripts\Activate.ps1
+# pip install pillow
+
 from pathlib import Path
 from PIL import Image
-import sys
+import sys, time
 
 
 # =========================
 # Configuration
 # =========================
 
-INPUT_DIR = Path("testedit")
-OUTPUT_DIR = Path("output")
+INPUT_DIR = Path(r"D:\pic_compress\meppurath march 2026")
+OUTPUT_DIR = Path(r"D:\pic_compress\meppurath march 2026\60")
 
-JPEG_QUALITY = 40
+JPEG_QUALITY = 60
 
 # Set to True to process subdirectories recursively
 RECURSIVE = False
@@ -27,9 +33,9 @@ def process_image(input_path: Path, output_path: Path):
         with Image.open(input_path) as img:
 
             # Only process JPEG images
-            if img.format != "JPEG":
-                print(f"SKIP  {input_path} (not JPEG)")
-                return
+            # if img.format != "JPEG" and img.format != "JPG":
+            #     print(f"{img.format} SKIP  {input_path} (not JPEG)")
+            #     return
 
             original_size = img.size
 
@@ -102,6 +108,9 @@ def process_image(input_path: Path, output_path: Path):
 
 
 def main():
+    start_time = time.perf_counter()
+    processed_count = 0
+
     if not INPUT_DIR.exists():
         print(f"Input directory does not exist: {INPUT_DIR}")
         sys.exit(1)
@@ -135,8 +144,14 @@ def main():
         output_path = OUTPUT_DIR / relative_path
 
         process_image(input_path, output_path)
+        processed_count += 1
 
+    elapsed_time = time.perf_counter() - start_time
     print("\nDone.")
+    print("------------------------------")
+    print(f"Photos processed : {processed_count}")
+    print(f"Time taken       : {elapsed_time:.2f} seconds")
+    print("------------------------------")
 
 
 if __name__ == "__main__":
